@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      - name: Установить .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Восстановить зависимости
+        run: dotnet restore StudyDeck.Tests/StudyDeck.Tests.csproj
+
+      - name: Собрать библиотеку и тесты
+        run: dotnet build StudyDeck.Tests/StudyDeck.Tests.csproj --no-restore -c Release
+
+      - name: Прогнать тесты
+        run: dotnet test StudyDeck.Tests/StudyDeck.Tests.csproj --no-restore -c Release --no-build

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StudyDeck.Views.ReviewPage"
+             Title="Повторение"
+             BackgroundColor="{StaticResource MintBackground}">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="24,24,24,270" Spacing="20">
+                <Label Text="ПОВТОРЕНИЕ" FontSize="12" CharacterSpacing="2"
+                       TextColor="{StaticResource MintMuted}" />
+                <Label Text="В своём темпе" FontSize="30" FontAttributes="Bold" />
+                <Label Text="{Binding ProgressText}" FontSize="14"
+                       TextColor="{StaticResource MintMuted}" />
+
+                <Border IsVisible="{Binding HasCard}" Padding="24"
+                        BackgroundColor="{StaticResource MintSurface}"
+                        Stroke="{StaticResource MintLine}">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="20">
+                        <Label Text="ВОПРОС" FontSize="12" CharacterSpacing="1"
+                               TextColor="{StaticResource MintMuted}" />
+                        <Label Text="{Binding CurrentCard.Question}" FontSize="24" />
+                        <BoxView HeightRequest="1" Color="{StaticResource MintLine}"
+                                 IsVisible="{Binding IsAnswerVisible}" />
+                        <Label Text="ОТВЕТ" FontSize="12" CharacterSpacing="1"
+                               IsVisible="{Binding IsAnswerVisible}"
+                               TextColor="{StaticResource MintMuted}" />
+                        <Label Text="{Binding CurrentCard.Answer}" FontSize="20"
+                               IsVisible="{Binding IsAnswerVisible}" />
+                        <Button Text="Показать ответ"
+                                Command="{Binding ShowAnswerCommand}"
+                                IsVisible="{Binding CanShowAnswer}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding IsSessionFinished}" Padding="24"
+                        BackgroundColor="{StaticResource MintPrimary}"
+                        StrokeThickness="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="На сегодня готово" FontSize="26" FontAttributes="Bold" />
+                        <Label Text="Хорошая работа. Можно сделать паузу."
+                               TextColor="{StaticResource MintMuted}" />
+                        <Button Text="Вернуться к колодам" Clicked="OnBackClicked"
+                                BackgroundColor="{StaticResource MintSurface}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding StatusMessage}" FontSize="14"
+                       TextColor="{StaticResource MintMuted}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}" Color="#427456" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border x:Name="RatingPanel" VerticalOptions="End" ZIndex="10"
+                IsVisible="{Binding IsRatingPanelVisible}"
+                BackgroundColor="{StaticResource MintSurface}"
+                Stroke="{StaticResource MintLine}" Padding="20,12,20,24">
+            <Border.StrokeShape><RoundRectangle CornerRadius="26,26,0,0" /></Border.StrokeShape>
+            <VerticalStackLayout Spacing="12">
+                <BoxView WidthRequest="40" HeightRequest="4" HorizontalOptions="Center"
+                         Color="{StaticResource MintLine}" />
+                <Label Text="Как дался ответ?" FontSize="18" FontAttributes="Bold" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="10" RowSpacing="10">
+                    <Button Grid.Row="0" Grid.Column="0" Text="Снова"
+                            Style="{StaticResource RatingButton}"
+                            BackgroundColor="#F4D6D2" TextColor="#79382F"
+                            Command="{Binding RateCommand}" CommandParameter="Again" />
+                    <Button Grid.Row="0" Grid.Column="1" Text="Трудно"
+                            Style="{StaticResource RatingButton}"
+                            BackgroundColor="#F6E1C7" TextColor="#704921"
+                            Command="{Binding RateCommand}" CommandParameter="Hard" />
+                    <Button Grid.Row="1" Grid.Column="0" Text="Хорошо"
+                            Style="{StaticResource RatingButton}"
+                            BackgroundColor="#E9EDCB" TextColor="#4F5E29"
+                            Command="{Binding RateCommand}" CommandParameter="Good" />
+                    <Button Grid.Row="1" Grid.Column="1" Text="Легко"
+                            Style="{StaticResource RatingButton}"
+                            BackgroundColor="#CEE6D6" TextColor="#28563A"
+                            Command="{Binding RateCommand}" CommandParameter="Easy" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

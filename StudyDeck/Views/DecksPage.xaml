@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:domain="clr-namespace:StudyDeck.Domain;assembly=StudyDeck.Core"
+             x:Class="StudyDeck.Views.DecksPage"
+             Title="StudyDeck">
+    <VerticalStackLayout Padding="20" Spacing="15">
+        <Label Text="Мои колоды" FontSize="28" FontAttributes="Bold" />
+        <Entry Placeholder="Название колоды" Text="{Binding NewDeckName}" />
+        <Button Text="Создать колоду" Command="{Binding CreateDeckCommand}" />
+        <Label Text="{Binding StatusMessage}" TextColor="OrangeRed" />
+        <CollectionView ItemsSource="{Binding Decks}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="domain:Deck">
+                    <HorizontalStackLayout Padding="10" Spacing="10">
+                        <Label Text="{Binding Name}" FontSize="18" VerticalOptions="Center" />
+                        <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenDeckCommand}" CommandParameter="{Binding .}" />
+                    </HorizontalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Button Text="Повторять сегодня" Command="{Binding StartReviewCommand}" />
+    </VerticalStackLayout>
+</ContentPage>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:domain="clr-namespace:StudyDeck.Domain;assembly=StudyDeck.Core"
+             x:Class="StudyDeck.Views.CardsPage"
+             Title="Карточки">
+    <VerticalStackLayout Padding="20" Spacing="15">
+        <Label Text="Новая карточка" FontSize="24" FontAttributes="Bold" />
+        <Entry Placeholder="Вопрос" Text="{Binding NewQuestion}" />
+        <Entry Placeholder="Ответ" Text="{Binding NewAnswer}" />
+        <Button Text="Добавить карточку" Command="{Binding CreateCardCommand}" />
+        <Label Text="{Binding StatusMessage}" TextColor="OrangeRed" />
+        <CollectionView ItemsSource="{Binding Cards}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="domain:Card">
+                    <VerticalStackLayout Padding="10">
+                        <Label Text="{Binding Question}" FontAttributes="Bold" />
+                        <Label Text="{Binding Answer}" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </VerticalStackLayout>
+</ContentPage>
