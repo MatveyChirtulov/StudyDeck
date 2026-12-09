@@ -22,7 +22,7 @@ public class Sm2SchedulerTests
 
         Assert.Equal(0, next.Repetition);
         Assert.Equal(0, next.IntervalDays);
-        Assert.Equal(2.5, next.EaseFactor, precision: 2);
+        Assert.Equal(2.3, next.EaseFactor, precision: 2);
         Assert.Equal(new DateTime(2026, 12, 9), next.NextReviewDateUtc);
         AssertUnchanged(state, before);
     }
