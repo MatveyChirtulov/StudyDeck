@@ -26,13 +26,14 @@ public partial class DecksPage : ContentPage
     {
         try
         {
+            await Task.Yield();
             await _database.InitializeAsync();
             await _viewModel.LoadAsync();
         }
         catch (Exception exception)
         {
             await DisplayAlert(
-                "Ошибка загрузки",
+                "?????? ????????",
                 exception.Message,
                 "OK");
         }

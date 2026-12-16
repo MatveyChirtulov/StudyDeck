@@ -1,0 +1,260 @@
+openapi: 3.0.3
+info:
+  title: Контракт модулей StudyDeck
+  version: "1.0.0"
+  description: >
+    Запись операций ядра приложения. Сетевого сервиса нет: экраны вызывают
+    эти операции внутри процесса. Файл фиксирует контракт, а не разворачивает сервер.
+servers:
+  - url: /v1
+    description: Версия контракта. Авторизация в MVP не предусмотрена.
+paths:
+  /decks:
+    get:
+      summary: Список колод
+      operationId: listDecks
+      responses:
+        "200":
+          description: Колоды пользователя
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deck"
+    post:
+      summary: Создать колоду
+      operationId: createDeck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeckCreate"
+      responses:
+        "201":
+          description: Колода создана
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deck"
+        "400":
+          description: Пустое название
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /decks/{deckId}/cards:
+    get:
+      summary: Карточки колоды
+      operationId: listCards
+      parameters:
+        - $ref: "#/components/parameters/DeckId"
+      responses:
+        "200":
+          description: Карточки колоды
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Card"
+        "404":
+          description: Колода не найдена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      summary: Добавить карточку вручную
+      operationId: createCard
+      parameters:
+        - $ref: "#/components/parameters/DeckId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardCreate"
+      responses:
+        "201":
+          description: Карточка создана, срок повторения — сегодня
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+        "400":
+          description: Пустой вопрос или ответ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /cards/{cardId}:
+    put:
+      summary: Изменить вопрос и ответ карточки
+      operationId: updateCard
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardCreate"
+      responses:
+        "200":
+          description: Карточка обновлена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+        "400":
+          description: Пустой вопрос или ответ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Карточка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      summary: Удалить карточку
+      operationId: deleteCard
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+      responses:
+        "204":
+          description: Карточка удалена
+        "404":
+          description: Карточка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /reviews:
+    post:
+      summary: Оценить карточку и пересчитать срок SM-2
+      operationId: reviewCard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewRequest"
+      responses:
+        "200":
+          description: Новое состояние повторения
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewState"
+        "400":
+          description: Оценка вне набора again, hard, good, easy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Карточка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  parameters:
+    DeckId:
+      name: deckId
+      in: path
+      required: true
+      schema:
+        type: integer
+    CardId:
+      name: cardId
+      in: path
+      required: true
+      schema:
+        type: integer
+  schemas:
+    Deck:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Биология
+    DeckCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: Биология
+    Card:
+      type: object
+      required: [id, deckId, question, answer, reviewState]
+      properties:
+        id:
+          type: integer
+          example: 4
+        deckId:
+          type: integer
+          example: 1
+        question:
+          type: string
+          example: Митоз
+        answer:
+          type: string
+          example: Деление клетки
+        reviewState:
+          $ref: "#/components/schemas/ReviewState"
+    CardCreate:
+      type: object
+      required: [question, answer]
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+    ReviewState:
+      type: object
+      required: [repetition, easeFactor, intervalDays, nextReviewDate]
+      properties:
+        repetition:
+          type: integer
+          example: 0
+        easeFactor:
+          type: number
+          format: double
+          example: 2.5
+        intervalDays:
+          type: integer
+          example: 0
+        nextReviewDate:
+          type: string
+          format: date
+          example: "2026-12-09"
+    ReviewRequest:
+      type: object
+      required: [cardId, rating]
+      properties:
+        cardId:
+          type: integer
+        rating:
+          type: string
+          enum: [again, hard, good, easy]
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: validation_failed
+        message:
+          type: string
+          example: Название колоды не может быть пустым

@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StudyDeck.Core\StudyDeck.Core.csproj" />
+    <Content Include="..\StudyDeck.Core\Models\**\*" CopyToOutputDirectory="PreserveNewest" Link="Models\%(RecursiveDir)%(Filename)%(Extension)" />
+    <ProjectReference Include="..\StudyDeck.Data\StudyDeck.Data.csproj" />
   </ItemGroup>
 
 </Project>

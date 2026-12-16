@@ -30,6 +30,15 @@ public interface ICardRepository
         DateTime asOfDateUtc,
         CancellationToken cancellationToken = default);
 
+    Task<int> CountDueAsync(
+        DateTime asOfDateUtc,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Card>> GetUpcomingAsync(
+        DateTime asOfDateUtc,
+        int? deckId,
+        CancellationToken cancellationToken = default);
+
     Task SaveReviewResultAsync(
         Card card,
         ReviewRating rating,
