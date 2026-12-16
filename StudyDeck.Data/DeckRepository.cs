@@ -55,7 +55,20 @@ public class DeckRepository : IDeckRepository
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        await _db.DeleteAsync<DeckTable>(id);
+        cancellationToken.ThrowIfCancellationRequested();
+        var cards = await _db.Table<CardTable>().Where(card => card.DeckId == id).ToListAsync();
+
+        await _db.RunInTransactionAsync(connection =>
+        {
+            foreach (var card in cards)
+            {
+                connection.Execute("DELETE FROM review_logs WHERE CardId = ?", card.Id);
+                connection.Execute("DELETE FROM review_states WHERE CardId = ?", card.Id);
+                connection.Delete<CardTable>(card.Id);
+            }
+
+            connection.Delete<DeckTable>(id);
+        });
     }
 
     private static Deck ToDomain(DeckTable row) => new()

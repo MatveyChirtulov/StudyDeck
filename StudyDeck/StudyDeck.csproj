@@ -33,7 +33,13 @@
   </ItemGroup>
 	
   <ItemGroup>
+    <MauiAsset Include="..\StudyDeck.Core\Models\rubert-tiny2-int8.onnx" LogicalName="Models/rubert-tiny2-int8.onnx" />
+    <MauiAsset Include="..\StudyDeck.Core\Models\vocab.txt" LogicalName="Models/vocab.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.1" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
     <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
     <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
@@ -42,6 +48,7 @@
 	
   <ItemGroup>
     <ProjectReference Include="..\StudyDeck.Core\StudyDeck.Core.csproj" />
+    <ProjectReference Include="..\StudyDeck.Data\StudyDeck.Data.csproj" />
   </ItemGroup>
 
 </Project>

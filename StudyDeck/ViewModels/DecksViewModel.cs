@@ -26,6 +26,9 @@ public partial class DecksViewModel : ObservableObject
     [ObservableProperty]
     private string? statusMessage;
 
+    [ObservableProperty]
+    private string dueTodayText = ReviewSession.FormatDueToday(0);
+
     [RelayCommand]
     public async Task LoadAsync()
     {
@@ -34,6 +37,9 @@ public partial class DecksViewModel : ObservableObject
         {
             Decks.Add(deck);
         }
+
+        var dueCount = await _cardService.CountDueAsync(DateTime.UtcNow);
+        DueTodayText = ReviewSession.FormatDueToday(dueCount);
     }
 
     [RelayCommand]
@@ -86,14 +92,54 @@ public partial class DecksViewModel : ObservableObject
     [RelayCommand]
     private async Task StartReviewAsync()
     {
-        var due = await _cardService.GetDueAsync(DateTime.UtcNow);
+        var dueCount = await _cardService.CountDueAsync(DateTime.UtcNow);
 
-        if (due.Count == 0)
+        if (ReviewSession.IsBlocked(dueCount, out var message))
         {
-            await Shell.Current.DisplayAlert("Повторение", "На сегодня повторений нет.", "OK");
+            await Shell.Current.DisplayAlert("Повторение", message, "OK");
             return;
         }
 
         await Shell.Current.GoToAsync(nameof(ReviewPage));
+    }
+
+    [RelayCommand]
+    private async Task StartExtraReviewAsync()
+    {
+        var upcoming = await _cardService.GetUpcomingAsync(DateTime.UtcNow, null);
+        if (upcoming.Count == 0)
+        {
+            await Shell.Current.DisplayAlert(
+                "Сверх нормы",
+                "Нет карточек с будущим сроком. Все доступные уже в очереди на сегодня.",
+                "OK");
+            return;
+        }
+
+        await Shell.Current.GoToAsync($"{nameof(ReviewPage)}?Extra=true");
+    }
+
+    [RelayCommand]
+    private async Task DeleteDeckAsync(Deck deck)
+    {
+        if (deck is null)
+        {
+            return;
+        }
+
+        var agreed = await Shell.Current.DisplayAlert(
+            "Удалить колоду",
+            $"Удалить «{deck.Name}» вместе со всеми карточками?",
+            "Удалить",
+            "Отмена");
+
+        if (!agreed)
+        {
+            return;
+        }
+
+        var result = await _deckService.DeleteAsync(deck.Id);
+        StatusMessage = result.IsValid ? null : result.Error;
+        await LoadAsync();
     }
 }

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:domain="clr-namespace:StudyDeck.Domain;assembly=StudyDeck.Core"
+             x:Class="StudyDeck.Views.CandidatesPage"
+             Title="Проверка карточек">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="{Binding EditorTitle}" FontSize="24" FontAttributes="Bold" />
+            <Border Padding="16" BackgroundColor="{StaticResource MintPrimary}" StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <Label Text="{Binding SourceCaption}" FontAttributes="Bold" />
+            </Border>
+            <Entry Placeholder="Вопрос" Text="{Binding NewQuestion}" IsVisible="{Binding IsEditing}" />
+            <Entry Placeholder="Ответ" Text="{Binding NewAnswer}" IsVisible="{Binding IsEditing}" />
+            <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
+            <Button Text="Отмена" Command="{Binding CancelEditCommand}" IsVisible="{Binding IsEditing}" />
+            <Label Text="{Binding StatusMessage}" TextColor="{StaticResource MintMuted}" />
+
+            <CollectionView ItemsSource="{Binding Drafts}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="domain:CardCandidate">
+                        <Border Margin="0,0,0,10" Padding="16"
+                                BackgroundColor="{StaticResource MintSurface}"
+                                Stroke="{StaticResource MintLine}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding Question}" FontAttributes="Bold" />
+                                <Label Text="{Binding Answer}" TextColor="{StaticResource MintMuted}" />
+                                <VerticalStackLayout Spacing="8">
+                                    <Button Text="Принять"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AcceptDraftCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="Изменить"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.BeginEditCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="Удалить"
+                                            BackgroundColor="#F4D6D2"
+                                            TextColor="#79382F"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteDraftCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

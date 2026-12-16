@@ -4,21 +4,43 @@
              xmlns:domain="clr-namespace:StudyDeck.Domain;assembly=StudyDeck.Core"
              x:Class="StudyDeck.Views.DecksPage"
              Title="StudyDeck">
-    <VerticalStackLayout Padding="20" Spacing="15">
-        <Label Text="Мои колоды" FontSize="28" FontAttributes="Bold" />
-        <Entry Placeholder="Название колоды" Text="{Binding NewDeckName}" />
-        <Button Text="Создать колоду" Command="{Binding CreateDeckCommand}" />
-        <Label Text="{Binding StatusMessage}" TextColor="OrangeRed" />
-        <CollectionView ItemsSource="{Binding Decks}">
+    <Grid RowDefinitions="Auto,*" Padding="20,20,20,0" RowSpacing="15">
+        <VerticalStackLayout Grid.Row="0" Spacing="15">
+            <Label Text="Мои колоды" FontSize="28" FontAttributes="Bold" />
+            <Entry Placeholder="Название колоды" Text="{Binding NewDeckName}" />
+            <Button Text="Создать колоду" Command="{Binding CreateDeckCommand}" />
+            <Label Text="{Binding StatusMessage}" TextColor="#79382F" />
+            <Label Text="{Binding DueTodayText}" TextColor="{StaticResource MintMuted}" />
+            <Button Text="Повторять сегодня" Command="{Binding StartReviewCommand}" />
+            <Button Text="Повторять сверх нормы" Command="{Binding StartExtraReviewCommand}" />
+        </VerticalStackLayout>
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Decks}">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="domain:Deck">
-                    <HorizontalStackLayout Padding="10" Spacing="10">
-                        <Label Text="{Binding Name}" FontSize="18" VerticalOptions="Center" />
-                        <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenDeckCommand}" CommandParameter="{Binding .}" />
-                    </HorizontalStackLayout>
+                    <Border Margin="0,0,0,10" Padding="16"
+                            BackgroundColor="{StaticResource MintSurface}"
+                            Stroke="{StaticResource MintLine}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{Binding Name}" FontSize="18" />
+                            <HorizontalStackLayout Spacing="8">
+                                <Button Text="Открыть"
+                                        HorizontalOptions="Start"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenDeckCommand}"
+                                        CommandParameter="{Binding .}" />
+                                <Button Text="Удалить"
+                                        HorizontalOptions="Start"
+                                        BackgroundColor="#F4D6D2"
+                                        TextColor="#79382F"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteDeckCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-        <Button Text="Повторять сегодня" Command="{Binding StartReviewCommand}" />
-    </VerticalStackLayout>
+    </Grid>
 </ContentPage>

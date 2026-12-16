@@ -9,7 +9,9 @@
             <VerticalStackLayout Padding="24,24,24,270" Spacing="20">
                 <Label Text="ПОВТОРЕНИЕ" FontSize="12" CharacterSpacing="2"
                        TextColor="{StaticResource MintMuted}" />
-                <Label Text="В своём темпе" FontSize="30" FontAttributes="Bold" />
+                <Label Text="{Binding SessionHeading}" FontSize="30" FontAttributes="Bold" />
+                <Label Text="{Binding SessionNote}" FontSize="14"
+                       TextColor="{StaticResource MintMuted}" />
                 <Label Text="{Binding ProgressText}" FontSize="14"
                        TextColor="{StaticResource MintMuted}" />
 
@@ -20,7 +22,49 @@
                     <VerticalStackLayout Spacing="20">
                         <Label Text="ВОПРОС" FontSize="12" CharacterSpacing="1"
                                TextColor="{StaticResource MintMuted}" />
-                        <Label Text="{Binding CurrentCard.Question}" FontSize="24" />
+                        <Label Text="{Binding Prompt}" FontSize="24" />
+                        <Grid IsVisible="{Binding HasChoices}"
+                              ColumnDefinitions="*,*"
+                              RowDefinitions="Auto,Auto"
+                              ColumnSpacing="10"
+                              RowSpacing="10">
+                            <Button Grid.Row="0" Grid.Column="0"
+                                    Text="{Binding Choice0}"
+                                    IsVisible="{Binding HasChoice0}"
+                                    BackgroundColor="{Binding Choice0Background}"
+                                    TextColor="{Binding Choice0Text}"
+                                    FontSize="14"
+                                    LineBreakMode="WordWrap"
+                                    Command="{Binding ChooseOptionCommand}"
+                                    CommandParameter="{Binding Choice0}" />
+                            <Button Grid.Row="0" Grid.Column="1"
+                                    Text="{Binding Choice1}"
+                                    IsVisible="{Binding HasChoice1}"
+                                    BackgroundColor="{Binding Choice1Background}"
+                                    TextColor="{Binding Choice1Text}"
+                                    FontSize="14"
+                                    LineBreakMode="WordWrap"
+                                    Command="{Binding ChooseOptionCommand}"
+                                    CommandParameter="{Binding Choice1}" />
+                            <Button Grid.Row="1" Grid.Column="0"
+                                    Text="{Binding Choice2}"
+                                    IsVisible="{Binding HasChoice2}"
+                                    BackgroundColor="{Binding Choice2Background}"
+                                    TextColor="{Binding Choice2Text}"
+                                    FontSize="14"
+                                    LineBreakMode="WordWrap"
+                                    Command="{Binding ChooseOptionCommand}"
+                                    CommandParameter="{Binding Choice2}" />
+                            <Button Grid.Row="1" Grid.Column="1"
+                                    Text="{Binding Choice3}"
+                                    IsVisible="{Binding HasChoice3}"
+                                    BackgroundColor="{Binding Choice3Background}"
+                                    TextColor="{Binding Choice3Text}"
+                                    FontSize="14"
+                                    LineBreakMode="WordWrap"
+                                    Command="{Binding ChooseOptionCommand}"
+                                    CommandParameter="{Binding Choice3}" />
+                        </Grid>
                         <BoxView HeightRequest="1" Color="{StaticResource MintLine}"
                                  IsVisible="{Binding IsAnswerVisible}" />
                         <Label Text="ОТВЕТ" FontSize="12" CharacterSpacing="1"
@@ -31,6 +75,9 @@
                         <Button Text="Показать ответ"
                                 Command="{Binding ShowAnswerCommand}"
                                 IsVisible="{Binding CanShowAnswer}" />
+                        <Button Text="Дальше"
+                                Command="{Binding AdvanceCommand}"
+                                IsVisible="{Binding CanAdvance}" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -39,8 +86,8 @@
                         StrokeThickness="0">
                     <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
                     <VerticalStackLayout Spacing="12">
-                        <Label Text="На сегодня готово" FontSize="26" FontAttributes="Bold" />
-                        <Label Text="Хорошая работа. Можно сделать паузу."
+                        <Label Text="{Binding FinishedTitle}" FontSize="26" FontAttributes="Bold" />
+                        <Label Text="{Binding FinishedDetail}"
                                TextColor="{StaticResource MintMuted}" />
                         <Button Text="Вернуться к колодам" Clicked="OnBackClicked"
                                 BackgroundColor="{StaticResource MintSurface}" />

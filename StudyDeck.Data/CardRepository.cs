@@ -17,15 +17,10 @@ public class CardRepository : ICardRepository
     public async Task<IReadOnlyList<Card>> GetByDeckAsync(int deckId, CancellationToken cancellationToken = default)
     {
         var cards = await _db.Table<CardTable>().Where(c => c.DeckId == deckId).ToListAsync();
-        var result = new List<Card>();
-
-        foreach (var row in cards)
-        {
-            var state = await _db.Table<ReviewStateTable>().FirstOrDefaultAsync(s => s.CardId == row.Id);
-            result.Add(ToDomain(row, state));
-        }
-
-        return result;
+        var states = await LoadStatesByCardIdAsync(cards.Select(card => card.Id).ToArray());
+        return cards
+            .Select(row => ToDomain(row, states.GetValueOrDefault(row.Id)))
+            .ToList();
     }
 
     public async Task<Card?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
@@ -72,18 +67,79 @@ public class CardRepository : ICardRepository
             .Where(s => s.NextReviewDateUtc <= date)
             .ToListAsync();
 
-        var result = new List<Card>();
+        return await JoinCardsAsync(states, deckId: null);
+    }
 
+    public Task<int> CountDueAsync(DateTime asOfDateUtc, CancellationToken cancellationToken = default)
+    {
+        var date = asOfDateUtc.Date;
+        return _db.Table<ReviewStateTable>().Where(state => state.NextReviewDateUtc <= date).CountAsync();
+    }
+
+    public async Task<IReadOnlyList<Card>> GetUpcomingAsync(
+        DateTime asOfDateUtc,
+        int? deckId,
+        CancellationToken cancellationToken = default)
+    {
+        var date = asOfDateUtc.Date;
+        var states = await _db.Table<ReviewStateTable>()
+            .Where(s => s.NextReviewDateUtc > date)
+            .ToListAsync();
+
+        return await JoinCardsAsync(states, deckId);
+    }
+
+    private async Task<List<Card>> JoinCardsAsync(List<ReviewStateTable> states, int? deckId)
+    {
+        var cards = await LoadCardsByIdAsync(states.Select(state => state.CardId).ToArray());
+        var result = new List<Card>();
         foreach (var state in states)
         {
-            var card = await _db.FindAsync<CardTable>(state.CardId);
-            if (card is not null)
+            if (!cards.TryGetValue(state.CardId, out var card))
             {
-                result.Add(ToDomain(card, state));
+                continue;
             }
+
+            if (deckId is not null && card.DeckId != deckId)
+            {
+                continue;
+            }
+
+            result.Add(ToDomain(card, state));
         }
 
         return result;
+    }
+
+    private async Task<Dictionary<int, CardTable>> LoadCardsByIdAsync(IReadOnlyList<int> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await QueryByIdsAsync<CardTable>("cards", "Id", ids);
+        return rows.ToDictionary(row => row.Id);
+    }
+
+    private async Task<Dictionary<int, ReviewStateTable>> LoadStatesByCardIdAsync(IReadOnlyList<int> cardIds)
+    {
+        if (cardIds.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await QueryByIdsAsync<ReviewStateTable>("review_states", "CardId", cardIds);
+        return rows.GroupBy(row => row.CardId).ToDictionary(group => group.Key, group => group.First());
+    }
+
+    private Task<List<T>> QueryByIdsAsync<T>(string table, string column, IReadOnlyList<int> ids)
+        where T : new()
+    {
+        var placeholders = string.Join(",", ids.Select(_ => "?"));
+        return _db.QueryAsync<T>(
+            $"SELECT * FROM {table} WHERE {column} IN ({placeholders})",
+            ids.Cast<object>().ToArray());
     }
 
     public async Task SaveReviewResultAsync(Card card, ReviewRating rating, CancellationToken cancellationToken = default)

@@ -3,7 +3,7 @@ using StudyDeck.ViewModels;
 
 namespace StudyDeck.Views;
 
-public partial class ReviewPage : ContentPage
+public partial class ReviewPage : ContentPage, IQueryAttributable
 {
     private readonly ReviewViewModel _viewModel;
     private bool _loaded;
@@ -39,10 +39,21 @@ public partial class ReviewPage : ContentPage
         finally { _loading = false; }
     }
 
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        _viewModel.ExtraMode = query.TryGetValue("Extra", out var extra)
+            && string.Equals(extra?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+        _viewModel.DeckId = query.TryGetValue("DeckId", out var deck) && int.TryParse(deck?.ToString(), out var deckId)
+            ? deckId
+            : 0;
+        _loaded = false;
+    }
+
     protected override void OnDisappearing()
     {
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _subscribed = false;
+        _loaded = false;
         RatingPanel.CancelAnimations();
         base.OnDisappearing();
     }

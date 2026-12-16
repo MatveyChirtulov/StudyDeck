@@ -22,4 +22,15 @@ public class DeckService
     }
 
     public Task<IReadOnlyList<Deck>> GetAllAsync() => _decks.GetAllAsync();
+
+    public async Task<ValidationResult> DeleteAsync(int id)
+    {
+        if (await _decks.GetByIdAsync(id) is null)
+        {
+            return ValidationResult.Fail("Колода не найдена.");
+        }
+
+        await _decks.DeleteAsync(id);
+        return ValidationResult.Success();
+    }
 }
